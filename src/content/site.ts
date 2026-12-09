@@ -43,6 +43,7 @@ export const footerNav = {
     { label: "Certifications", href: "/about/certifications" },
     { label: "Trust & Compliance", href: "/trust" },
     { label: "Industries", href: "/industries" },
+    { label: "For Startups", href: "/startups" },
     { label: "Resources", href: "/resources" },
     { label: "Careers", href: "/careers" },
     { label: "Contact", href: "/contact" },

@@ -35,6 +35,27 @@ export async function generateMetadata({
   });
 }
 
+// Industry pages that have a matching productized offer link to it.
+const industryPrograms: Record<
+  string,
+  { href: string; eyebrow: string; title: string; description: string }
+> = {
+  startups: {
+    href: "/startups",
+    eyebrow: "For startups · $199/mo",
+    title: "One Circle for Startups — the Founders Plan",
+    description:
+      "Early-stage and cash-conscious? Our subsidized program bundles SentinelOne EDR, a 24/7 SOC, patching, and monitoring for up to 5 endpoints at $199/month. Apply to see if you qualify.",
+  },
+  "small-business": {
+    href: "/pathway-to-protection",
+    eyebrow: "Launch offer",
+    title: "Pathway to Protection — managed EDR + SOC",
+    description:
+      "Our small-business launch offer bundles endpoint defense, monitoring, hardening, and patching from $100 per system.",
+  },
+};
+
 export default async function IndustryPage({
   params,
 }: {
@@ -43,6 +64,8 @@ export default async function IndustryPage({
   const { slug } = await params;
   const industry = getIndustry(slug);
   if (!industry) notFound();
+
+  const program = industryPrograms[industry.slug];
 
   return (
     <>
@@ -74,6 +97,37 @@ export default async function IndustryPage({
           </div>
         </Container>
       </section>
+
+      {/* Matching offer callout */}
+      {program ? (
+        <section className="border-b border-slate-200 bg-slate-50 py-6">
+          <Container>
+            <Link
+              href={program.href}
+              className="group flex flex-col gap-3 rounded-xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-6 transition-colors hover:border-brand-500 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wide text-brand-700">
+                  {program.eyebrow}
+                </span>
+                <p className="mt-1 font-semibold text-slate-900">
+                  {program.title}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  {program.description}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-brand-700">
+                Learn more
+                <Icon
+                  name="arrow-right"
+                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                />
+              </span>
+            </Link>
+          </Container>
+        </section>
+      ) : null}
 
       {/* Risks + compliance */}
       <section className="bg-white py-20 sm:py-24">
