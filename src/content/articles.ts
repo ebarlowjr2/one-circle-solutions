@@ -323,6 +323,63 @@ export const articles: Article[] = [
       },
     ],
   },
+  {
+    slug: "canvas-breach-saas-vendor-risk",
+    title: "The Canvas breach: when your SaaS vendor is the soft target",
+    description:
+      "ShinyHunters breached Instructure's Canvas in 2026 — the second time in roughly eight months. What a SaaS-vendor compromise means for everyone downstream, and the monitoring that actually catches it.",
+    category: "Blog",
+    datePublished: "2026-12-11",
+    dateModified: "2026-12-11",
+    readTime: "7 min read",
+    relatedServices: ["managed-detection-response", "incident-response", "vciso"],
+    sections: [
+      {
+        paragraphs: [
+          "This is the first in a series breaking down the major breaches of 2026 — not to pile on the victims, but to answer the only question that matters for everyone else: what would have changed the outcome?",
+          "In late April 2026, the education-software company Instructure detected unauthorized activity in Canvas, the learning platform used by thousands of schools and universities. It confirmed the breach publicly on May 1. The group behind it, ShinyHunters, is the same crew tied to a string of extortion-driven data thefts — and it was the second time in roughly eight months that Instructure had been hit by activity linked to the group.",
+        ],
+      },
+      {
+        heading: "What's actually confirmed — and what isn't",
+        paragraphs: [
+          "Breach coverage moves fast and attacker claims get repeated as fact. Here's the careful version.",
+        ],
+        list: [
+          "Confirmed by Instructure: exposed data includes names, email addresses, user IDs, and user communications.",
+          "Claimed by the attacker (not confirmed): data on roughly 275 million users across nearly 9,000 institutions. Treat large attacker-stated figures as marketing until the victim verifies them.",
+          "Confirmed: Instructure said it reached an agreement with the threat actor in mid-May; it has not disclosed the terms.",
+          "Reported pattern: organizations logging into Canvas with usernames and passwords were more exposed than those using single sign-on (SSO).",
+        ],
+      },
+      {
+        heading: "Why this keeps happening",
+        paragraphs: [
+          "Your sensitive data no longer lives only on servers you control. It lives in your SaaS vendors — the LMS, the CRM, the HR platform, the help desk. Each one is a concentration of data and a target, and when one is breached, the blast radius is everyone who trusted it.",
+          "Groups like ShinyHunters have industrialized this. They don't need a zero-day in your network; they go after the platforms thousands of organizations share, often through stolen credentials, exposed tokens, or social engineering. The fact that Instructure was hit twice in eight months isn't bad luck — it's what sustained targeting looks like. One-time cleanup doesn't answer sustained targeting.",
+        ],
+      },
+      {
+        heading: "Where an MSSP changes the outcome",
+        paragraphs: [
+          "You can't patch a vendor's platform for them, and you can't outsource accountability for your data. But the compromise of a SaaS vendor is rarely silent on your side — it shows up as anomalous logins, mass data pulls, and odd API activity on the accounts your people use. That signal is exactly what a managed security operation is built to see.",
+        ],
+        list: [
+          "Identity and SaaS monitoring: feed authentication and audit logs from your critical SaaS into a monitored SIEM, so impossible-travel logins, bulk exports, and anomalous API calls get triaged by a human — not discovered in a vendor's breach email weeks later.",
+          "Enforce what the breach rewarded: SSO and phishing-resistant MFA everywhere, so a credential leaked on the vendor side doesn't become an account takeover on yours. The Canvas victims on SSO fared better for a reason.",
+          "Know your exposure before the headline: a vendor inventory and data map — the kind of work a vCISO drives — means when a vendor discloses a breach, you already know whether your data was there and what to rotate.",
+          "A rehearsed third-party incident response: who's notified, which sessions and keys get revoked, what customers and regulators are told, and on what clock.",
+        ],
+      },
+      {
+        heading: "The honest self-test",
+        paragraphs: [
+          "When a SaaS vendor you depend on discloses a breach on a Friday afternoon, what happens next in your organization? If the answer is 'we read the email and hope our data wasn't in the set,' that's the gap.",
+          "The outcome you want isn't a vendor that never gets breached — that vendor doesn't exist. It's an operation that sees the misuse of your accounts early, limits what a stolen credential can do, and already knows where your data lives. That's the difference between reading about a breach and being blindsided by one.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): Article | undefined {
