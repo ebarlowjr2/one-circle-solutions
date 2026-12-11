@@ -17,6 +17,9 @@ export type ResourceCategory = {
   description: string;
   count: number;
   countNoun: string;
+  // When set, the card shows this badge (e.g. "Live") instead of a count —
+  // used for the threat dashboard, which has no fixed item count.
+  badge?: string;
 };
 
 const countByType = (type: string) =>
@@ -32,6 +35,16 @@ const checklistDownloads = downloads.filter(
 // The four cards on the Resources hub. Counts are derived from content so
 // they can never drift from what's actually published.
 export const resourceCategories: ResourceCategory[] = [
+  {
+    slug: "threat-intel",
+    label: "Threat Intelligence",
+    icon: "radar",
+    description:
+      "A live dashboard of the vulnerabilities attackers are exploiting right now — newly weaponized CVEs, ransomware-linked flaws, and the latest CISA advisories, refreshed hourly.",
+    count: 0,
+    countNoun: "",
+    badge: "Live",
+  },
   {
     slug: "tools",
     label: "Scripts & Tools",

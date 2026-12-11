@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/trust", priority: 0.8 },
     { path: "/trust/responsible-disclosure", priority: 0.3 },
     { path: "/resources", priority: 0.8 },
+    { path: "/resources/threat-intel", priority: 0.8 },
     { path: "/resources/tools", priority: 0.7 },
     { path: "/resources/guides", priority: 0.6 },
     { path: "/resources/checklists", priority: 0.6 },

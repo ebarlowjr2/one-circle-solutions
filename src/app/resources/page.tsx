@@ -40,9 +40,19 @@ export default function ResourcesPage() {
                   <span className="inline-flex rounded-lg bg-brand-600 p-3">
                     <Icon name={category.icon} className="h-6 w-6 text-white" />
                   </span>
-                  <span className="text-xs font-medium text-slate-500">
-                    {category.count} {category.countNoun}
-                  </span>
+                  {category.badge ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                      </span>
+                      {category.badge}
+                    </span>
+                  ) : (
+                    <span className="text-xs font-medium text-slate-500">
+                      {category.count} {category.countNoun}
+                    </span>
+                  )}
                 </div>
                 <h2 className="mt-5 text-xl font-semibold text-slate-900">
                   {category.label}

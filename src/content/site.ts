@@ -45,6 +45,7 @@ export const footerNav = {
     { label: "Industries", href: "/industries" },
     { label: "For Startups", href: "/startups" },
     { label: "Resources", href: "/resources" },
+    { label: "Threat Intelligence", href: "/resources/threat-intel" },
     { label: "Careers", href: "/careers" },
     { label: "Contact", href: "/contact" },
   ],
