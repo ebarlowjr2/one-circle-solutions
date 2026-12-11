@@ -380,6 +380,150 @@ export const articles: Article[] = [
       },
     ],
   },
+  {
+    slug: "novo-nordisk-breach-dwell-time",
+    title: "They were inside Novo Nordisk for two months. That's the story.",
+    description:
+      "Attackers say they spent over two months exfiltrating data from the drugmaker before its June 2026 disclosure. Why dwell time — not the breach itself — is where defenders win or lose.",
+    category: "Blog",
+    datePublished: "2026-12-11",
+    dateModified: "2026-12-11",
+    readTime: "6 min read",
+    relatedServices: ["managed-detection-response", "managed-siem", "incident-response"],
+    sections: [
+      {
+        paragraphs: [
+          "Part of our series on 2026's major breaches, read through one question: what would have changed the outcome?",
+          "In June 2026, the pharmaceutical giant Novo Nordisk disclosed that data — including patient data from some clinical trials — had been copied from its internal systems without authorization. The company said the exposed trial data was pseudonymized and not directly tied to individuals by name, and that core operations were unaffected. An extortion group, FulcrumSec, claimed responsibility, said it had spent more than two months inside the networks, demanded roughly $25 million, and began leaking files when Novo refused to pay.",
+        ],
+      },
+      {
+        heading: "Confirmed vs. claimed",
+        list: [
+          "Confirmed by Novo Nordisk: unauthorized external copying of data from internal IT systems, including pseudonymized patient data from some clinical trials; no impact on core operations.",
+          "Claimed by the attacker (not fully verified): a 1.3TB haul spanning drug research, trial data, source code, and internal data; two-plus months of access; a $25M demand that was refused.",
+          "Unconfirmed: a separate actor reportedly demanded $50M. Novo's disclosure relates to the confirmed intrusion, not the second claim.",
+        ],
+      },
+      {
+        heading: "The number that matters: two months",
+        paragraphs: [
+          "Strip away the ransom theater and the headline figure is the dwell time. If the attacker's account is even roughly right, someone moved through a sophisticated company's network for weeks, found the data worth stealing, and pulled terabytes out — and the first the world heard of it was a disclosure and a leak.",
+          "This is data-theft extortion, not file-encrypting ransomware, and the distinction is the whole game. There is no 'restore from backup' for data that is already gone. Once it's exfiltrated, every option is bad. The only place to win is earlier — in the weeks between the first foothold and the bulk download.",
+        ],
+      },
+      {
+        heading: "Where an MSSP changes the outcome",
+        paragraphs: [
+          "Long dwell time is a detection failure, and detection is what a managed security operation exists to provide. The activity that precedes a big exfiltration is noisy if someone is watching for it: unusual lateral movement, credential reuse, access to data stores a user never touches, and large outbound transfers.",
+        ],
+        list: [
+          "24/7 monitoring that correlates endpoint, identity, and network signals — so weeks of quiet lateral movement surface as something a human investigates, not log entries nobody reads.",
+          "Alerting on data egress: large or unusual outbound transfers to new destinations are one of the clearest 'you are being robbed right now' signals, and one of the most commonly unmonitored.",
+          "A response operation with the authority to isolate hosts and revoke access fast, compressing dwell time from weeks to hours.",
+          "Refusing to pay is a defensible stance — but it only protects you if detection and response kept the attacker from taking the crown jewels in the first place.",
+        ],
+      },
+      {
+        heading: "The honest self-test",
+        paragraphs: [
+          "Ask the uncomfortable version of the question: how long could someone move through your environment before anyone noticed? If you can't answer with a number backed by monitoring, the honest answer is 'long enough.'",
+          "You can't guarantee no one gets in. You can make sure they don't get to spend two months looking around.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dentaquest-breach-healthcare-data",
+    title: "15 million records, about three days: the DentaQuest breach",
+    description:
+      "The largest U.S. healthcare breach reported in 2026 played out over roughly three days in May. What a dental-benefits breach says about protecting concentrated health data — and detecting theft fast.",
+    category: "Blog",
+    datePublished: "2026-12-11",
+    dateModified: "2026-12-11",
+    readTime: "6 min read",
+    relatedServices: ["managed-detection-response", "compliance", "incident-response"],
+    sections: [
+      {
+        paragraphs: [
+          "Part of our series on 2026's major breaches and what would have changed the outcome.",
+          "In May 2026, the dental-benefits administrator DentaQuest discovered an intrusion. By the company's own account, the attacker's access ran for roughly three days before it was shut down — but in that window, data on about 15 million people was taken, the largest U.S. healthcare breach reported to federal regulators so far in 2026. Some reporting puts the potential total higher still. The ShinyHunters extortion group claimed responsibility; its specific claims remain unverified.",
+        ],
+      },
+      {
+        heading: "What was exposed",
+        list: [
+          "Reported: personal identification data together with dental and vision health information; some notices and reporting also cite Social Security numbers and billing or treatment details.",
+          "Reported to regulators: approximately 15 million individuals, a figure that may rise as the investigation continues.",
+          "Claimed by the attacker (unverified): a partial data set and record counts that DentaQuest has not confirmed.",
+        ],
+      },
+      {
+        heading: "Three days is not 'fast enough'",
+        paragraphs: [
+          "The instinct is to read a three-day intrusion as a near-miss. It wasn't. Fifteen million records left the building in that window. When the data is this concentrated — a benefits administrator holds health information for millions across many employers and plans — the time-to-detect has to be measured in hours, not days, because the volume an attacker can take per hour is enormous.",
+          "Health data also doesn't lose value the way a stolen card number does. It can't be reissued. That permanence is exactly why healthcare is targeted, and why detection speed is the whole ballgame.",
+        ],
+      },
+      {
+        heading: "It's a compliance problem too",
+        paragraphs: [
+          "A breach of this data isn't only an operational event; it's a regulatory one. HIPAA breach-notification timelines, state attorneys general, and class-action exposure all start running the moment it's discovered. Organizations that have rehearsed who-does-what — notification, regulator contact, affected-party monitoring — absorb that far better than those improvising under a legal clock.",
+        ],
+      },
+      {
+        heading: "Where an MSSP changes the outcome",
+        list: [
+          "Monitoring tuned to bulk data access and export, so one account pulling millions of records trips an alert in near-real time instead of being found in a post-incident review.",
+          "A response operation that can cut access in minutes, turning a three-day theft into a contained incident.",
+          "Breach-readiness built in advance: incident response plus the compliance scaffolding (notification workflows, evidence, regulator-ready records) so the legal clock doesn't catch you flat-footed.",
+          "For healthcare and benefits organizations specifically, controls mapped to HIPAA — not as paperwork, but as the detection-and-response the regulation assumes you have.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "european-commission-ivanti-patch-velocity",
+    title: "Patched Thursday, breached Friday: the Ivanti lesson",
+    description:
+      "The European Commission was breached via Ivanti zero-days about a day after patches shipped — and contained it in nine hours. A rare breach story with a good ending, and what made the difference.",
+    category: "Blog",
+    datePublished: "2026-12-11",
+    dateModified: "2026-12-11",
+    readTime: "6 min read",
+    relatedServices: ["vulnerability-management", "managed-detection-response", "incident-response"],
+    sections: [
+      {
+        paragraphs: [
+          "The last in our series on 2026's major breaches — and the one with a good ending.",
+          "In early 2026, attackers exploited zero-day vulnerabilities in Ivanti's Endpoint Manager Mobile (EPMM), the platform many large organizations use to manage mobile devices. Ivanti shipped patches on January 29. The European Commission detected signs of intrusion into its mobile infrastructure the very next day — and, according to EU incident responders, contained it within about nine hours. Dutch and Finnish government systems were reported hit in the same wave. Names and phone numbers may have been accessed; no compromise of individual devices was reported.",
+        ],
+      },
+      {
+        heading: "The timeline is the lesson",
+        paragraphs: [
+          "Patch released January 29. Intrusion detected January 30. That gap — roughly a day — is the modern reality for internet-facing and edge appliances: VPNs, gateways, and device-management servers. The moment a vendor publishes a fix, the vulnerability details are effectively public, and attackers race to exploit everyone who hasn't patched yet. The window to act is now measured in hours to days, not weeks.",
+          "Edge and management appliances are a favorite target precisely because they sit at the perimeter, hold privileged access, and are often patched on a slower cycle than laptops and servers. They deserve the opposite: the fastest cycle you have.",
+        ],
+      },
+      {
+        heading: "The good ending wasn't luck",
+        paragraphs: [
+          "A nine-hour containment doesn't happen by accident. It happens because someone was watching the right systems, recognized the intrusion quickly, and had a response plan ready to execute. The breach still occurred — but detection and rehearsed response turned what could have been a months-long compromise of a major government body into a contained, same-day incident.",
+          "That's the realistic goal. You will not prevent every intrusion, especially via zero-days. You can decide whether it becomes a nine-hour story or a nine-month one.",
+        ],
+      },
+      {
+        heading: "Where an MSSP changes the outcome",
+        list: [
+          "Vulnerability management that treats edge and management appliances as priority one: know every internet-facing device, and patch it against actively-exploited flaws on an hours-to-days clock, not the monthly cycle.",
+          "Monitoring of the appliances themselves — the perimeter devices attackers hit first are often the least watched.",
+          "A response operation standing by to contain, so detection turns into action in hours instead of after a weekend.",
+          "Exploitation-aware prioritization: when a flaw is being used in the wild, it jumps the queue ahead of higher-scored but unexploited CVEs.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): Article | undefined {
