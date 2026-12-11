@@ -10,6 +10,8 @@
 // wrapped so a feed outage degrades gracefully to an empty state instead of
 // breaking the page or the build.
 
+import { centroidFor, countryCentroids, jitter } from "@/lib/country-centroids";
+
 export const THREAT_REVALIDATE_SECONDS = 3600; // 1 hour
 
 const KEV_FEED_URL =
@@ -260,4 +262,168 @@ export async function getThreatIntel(): Promise<ThreatIntel> {
 
 export function nvdUrl(cveID: string): string {
   return `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(cveID)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Live threat map — geolocated botnet C2 infrastructure
+// ---------------------------------------------------------------------------
+//
+// Source: abuse.ch ThreatFox (and Feodo Tracker). ThreatFox requires a free
+// Auth-Key, read server-side only from ABUSE_CH_AUTH_KEY — never shipped to the
+// browser. Without a key we fall back to Feodo's small keyless blocklist so the
+// globe still renders real (if sparse) data.
+
+const THREATFOX_API_URL = "https://threatfox-api.abuse.ch/api/v1/";
+const FEODO_BLOCKLIST_URL = "https://feodotracker.abuse.ch/downloads/ipblocklist.json";
+const MAX_NODES = 300;
+
+export type ThreatNode = {
+  id: string;
+  lat: number;
+  lng: number;
+  country: string;
+  malware: string;
+  ioc: string;
+  firstSeen: string | null;
+  source: "ThreatFox" | "Feodo";
+};
+
+export type ThreatMap = {
+  nodes: ThreatNode[];
+  totalC2: number; // total botnet C2 IPs observed (last 24h)
+  geolocated: number; // how many we could place on the map
+  countries: number; // distinct countries represented
+  topMalware: { name: string; count: number }[];
+  live: boolean; // true when the keyed ThreatFox source was used
+};
+
+type ThreatFoxRow = {
+  id?: string;
+  ioc?: string;
+  ioc_type?: string;
+  malware_printable?: string;
+  malware?: string;
+  first_seen?: string;
+  tags?: string[];
+};
+
+type FeodoRow = {
+  ip_address?: string;
+  malware?: string;
+  country?: string;
+  first_seen?: string;
+};
+
+const ISO2_SET = new Set(Object.keys(countryCentroids));
+
+function nodeFromCountry(
+  iso2: string,
+  seedKey: string,
+  base: Omit<ThreatNode, "lat" | "lng" | "country">,
+): ThreatNode | null {
+  const centroid = centroidFor(iso2);
+  if (!centroid) return null;
+  const [dLat, dLng] = jitter(seedKey);
+  return {
+    ...base,
+    country: iso2.toUpperCase(),
+    lat: centroid[0] + dLat,
+    lng: centroid[1] + dLng,
+  };
+}
+
+async function fetchThreatFoxC2s(key: string): Promise<ThreatFoxRow[]> {
+  try {
+    const res = await fetch(THREATFOX_API_URL, {
+      method: "POST",
+      headers: { "Auth-Key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "get_iocs", days: 1 }),
+      next: { revalidate: THREAT_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { query_status?: string; data?: ThreatFoxRow[] };
+    if (json.query_status !== "ok" || !Array.isArray(json.data)) return [];
+    return json.data.filter((r) => String(r.ioc_type ?? "").startsWith("ip"));
+  } catch {
+    return [];
+  }
+}
+
+async function fetchFeodoBlocklist(): Promise<FeodoRow[]> {
+  try {
+    const res = await fetch(FEODO_BLOCKLIST_URL, {
+      next: { revalidate: THREAT_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as FeodoRow[];
+    return Array.isArray(json) ? json : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getThreatMap(): Promise<ThreatMap> {
+  const key = process.env.ABUSE_CH_AUTH_KEY;
+  const nodes: ThreatNode[] = [];
+  const malwareTally = new Map<string, number>();
+  let totalC2 = 0;
+  let live = false;
+
+  if (key) {
+    live = true;
+    const rows = await fetchThreatFoxC2s(key);
+    totalC2 = rows.length;
+    for (const r of rows) {
+      const malware = r.malware_printable || r.malware || "Unknown";
+      malwareTally.set(malware, (malwareTally.get(malware) ?? 0) + 1);
+      // Place only rows that carry a resolvable ISO country-code tag.
+      const iso = (r.tags ?? []).find((t) => ISO2_SET.has(t));
+      if (!iso || nodes.length >= MAX_NODES) continue;
+      const ip = (r.ioc ?? "").split(":")[0];
+      const node = nodeFromCountry(iso, r.id ?? ip, {
+        id: `tf-${r.id ?? ip}`,
+        malware,
+        ioc: ip,
+        firstSeen: r.first_seen ?? null,
+        source: "ThreatFox",
+      });
+      if (node) nodes.push(node);
+    }
+  }
+
+  // Feodo (always — keyless): adds a few country-tagged C2s, and is the sole
+  // source when no key is configured.
+  const feodo = await fetchFeodoBlocklist();
+  if (!live) totalC2 += feodo.length;
+  for (const f of feodo) {
+    if (nodes.length >= MAX_NODES) break;
+    const malware = f.malware || "Unknown";
+    malwareTally.set(malware, (malwareTally.get(malware) ?? 0) + 1);
+    const ip = f.ip_address ?? "";
+    const node = nodeFromCountry(f.country ?? "", ip, {
+      id: `fd-${ip}`,
+      malware,
+      ioc: ip,
+      firstSeen: f.first_seen ?? null,
+      source: "Feodo",
+    });
+    if (node) nodes.push(node);
+  }
+
+  const topMalware = [...malwareTally.entries()]
+    .filter(([name]) => name !== "Unknown" && name !== "Unknown malware")
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+
+  return {
+    nodes,
+    totalC2,
+    geolocated: nodes.length,
+    countries: new Set(nodes.map((n) => n.country)).size,
+    topMalware,
+    live,
+  };
 }

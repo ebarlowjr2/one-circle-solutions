@@ -5,8 +5,10 @@ import { CtaSection } from "@/components/sections/cta";
 import { Icon } from "@/components/ui/icons";
 import {
   getThreatIntel,
+  getThreatMap,
   THREAT_REVALIDATE_SECONDS,
   type ThreatIntel,
+  type ThreatMap,
 } from "@/lib/threat-intel";
 import {
   AdvisoriesList,
@@ -15,6 +17,7 @@ import {
   RecentKevTable,
   TopVendors,
 } from "@/components/sections/threat-dashboard";
+import { ThreatGlobe } from "@/components/sections/threat-globe";
 
 // Re-render at most once an hour; between rebuilds the page is served from
 // cache, so traffic never fans out to the upstream feeds.
@@ -72,7 +75,10 @@ function ModuleCard({
 }
 
 export default async function ThreatIntelPage() {
-  const data: ThreatIntel = await getThreatIntel();
+  const [data, map]: [ThreatIntel, ThreatMap] = await Promise.all([
+    getThreatIntel(),
+    getThreatMap(),
+  ]);
 
   const lastUpdated = data.dateReleased
     ? updatedFmt.format(new Date(data.dateReleased))
@@ -127,38 +133,79 @@ export default async function ThreatIntelPage() {
           }}
         />
         <Container className="relative">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-2.5">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
-                Live · auto-refreshes hourly
-              </span>
+          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="max-w-xl">
+              <div className="flex items-center gap-2.5">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                </span>
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">
+                  Live · auto-refreshes hourly
+                </span>
+              </div>
+              <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl">
+                Active Threat Intelligence
+              </h1>
+              <p className="mt-5 text-lg leading-relaxed text-white/80">
+                The malware infrastructure and vulnerabilities attackers are
+                using in the wild right now — live botnet command-and-control
+                servers mapped worldwide, plus CISA&rsquo;s Known Exploited
+                Vulnerabilities catalog. If it&rsquo;s active here, it belongs at
+                the top of your queue.
+              </p>
+              <p className="mt-4 text-sm text-white/50">
+                {data.ok && lastUpdated ? (
+                  <>Catalog {data.catalogVersion} · last published {lastUpdated}</>
+                ) : (
+                  <>Source feeds from CISA and abuse.ch</>
+                )}
+              </p>
             </div>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-white sm:text-5xl">
-              Active Threat Intelligence
-            </h1>
-            <p className="mt-5 text-lg leading-relaxed text-white/80">
-              The vulnerabilities attackers are exploiting in the wild right
-              now — pulled straight from CISA&rsquo;s Known Exploited
-              Vulnerabilities catalog and federal advisories. If something here
-              is running in your environment, it belongs at the top of your
-              patch queue.
-            </p>
-            <p className="mt-4 text-sm text-white/50">
-              {data.ok && lastUpdated ? (
-                <>
-                  Catalog {data.catalogVersion} · last published {lastUpdated}
-                </>
-              ) : (
-                <>Source feeds from the Cybersecurity &amp; Infrastructure Security Agency</>
-              )}
-            </p>
+
+            <div className="lg:pl-4">
+              <ThreatGlobe nodes={map.nodes} />
+              <div className="mt-2 text-center">
+                <p className="text-sm font-medium text-white/80">
+                  {map.totalC2 > 0 ? (
+                    <>
+                      <span className="tabular-nums text-white">
+                        {map.totalC2.toLocaleString("en-US")}
+                      </span>{" "}
+                      botnet C2 servers tracked in the last 24h
+                    </>
+                  ) : (
+                    <>Mapping live botnet command-and-control infrastructure</>
+                  )}
+                </p>
+                <p className="mt-1 text-xs text-white/45">
+                  {map.geolocated > 0 ? (
+                    <>
+                      {map.geolocated} plotted across {map.countries} countries ·
+                      source abuse.ch ThreatFox
+                    </>
+                  ) : (
+                    <>Source: abuse.ch ThreatFox &amp; Feodo Tracker</>
+                  )}
+                </p>
+                {map.topMalware.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                    {map.topMalware.map((m) => (
+                      <span
+                        key={m.name}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-0.5 text-xs text-white/70 ring-1 ring-white/10"
+                      >
+                        {m.name}
+                        <span className="tabular-nums text-rose-300">{m.count}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-12">
             {data.ok ? (
               <KpiStrip tiles={kpiTiles} />
             ) : (
