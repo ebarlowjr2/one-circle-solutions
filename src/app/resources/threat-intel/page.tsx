@@ -13,6 +13,7 @@ import {
 import {
   AdvisoriesList,
   KpiStrip,
+  PatchPriority,
   RansomwareCards,
   RecentKevTable,
   TopVendors,
@@ -110,6 +111,32 @@ export default async function ThreatIntelPage() {
       sub: "Newly weaponized this month",
     },
   ];
+
+  // Patch priority: fuse ransomware linkage + EPSS likelihood + overdue
+  // remediation deadline into one "act first" ranking, across the CVEs we've
+  // already enriched with EPSS.
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const priority = [
+    ...new Map(
+      [...data.ransomwareRecent, ...data.recent].map((v) => [v.cveID, v]),
+    ).values(),
+  ]
+    .map((v) => ({
+      v,
+      score:
+        (v.knownRansomwareCampaignUse === "Known" ? 3 : 0) +
+        (v.epss ?? 0) * 2 +
+        (v.dueDate && v.dueDate < todayISO ? 1.5 : 0),
+    }))
+    .sort((a, b) =>
+      b.score !== a.score
+        ? b.score - a.score
+        : a.v.dateAdded < b.v.dateAdded
+          ? 1
+          : -1,
+    )
+    .slice(0, 6)
+    .map((x) => x.v);
 
   return (
     <>
@@ -234,6 +261,17 @@ export default async function ThreatIntelPage() {
       <div className="bg-slate-50 py-16 sm:py-20">
         <Container>
           <div className="grid gap-6">
+            {priority.length > 0 ? (
+              <ModuleCard
+                eyebrow="Start here"
+                title="Patch priority — act on these first"
+                description="Our ranking of the latest actively-exploited vulnerabilities by real-world urgency: ransomware linkage, EPSS exploitation probability, and overdue federal remediation deadlines. If any of these run in your environment, move them to the front of the queue."
+                source="Ranking is One Circle Solutions' own, derived from CISA KEV + FIRST.org EPSS. Not a substitute for asset-specific analysis."
+              >
+                <PatchPriority entries={priority} />
+              </ModuleCard>
+            ) : null}
+
             {data.recent.length > 0 ? (
               <ModuleCard
                 eyebrow="Freshly weaponized"

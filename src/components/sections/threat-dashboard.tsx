@@ -97,6 +97,88 @@ function RansomwareTag({ value }: { value: string }) {
 }
 
 // ---------------------------------------------------------------------------
+// Remediation deadline badge (CISA due date)
+// ---------------------------------------------------------------------------
+
+function DueBadge({ dueDate }: { dueDate: string }) {
+  if (!dueDate) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  const overdue = dueDate < today;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${
+        overdue
+          ? "bg-rose-50 text-rose-700 ring-rose-200"
+          : "bg-slate-50 text-slate-600 ring-slate-200"
+      }`}
+    >
+      {overdue ? "Remediation overdue" : `Fix due ${fmtDate(dueDate)}`}
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Patch Priority Queue — the "do this first" action list
+// ---------------------------------------------------------------------------
+
+export function PatchPriority({ entries }: { entries: KevEntry[] }) {
+  return (
+    <ol className="space-y-3">
+      {entries.map((v, i) => (
+        <li
+          key={v.cveID}
+          className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-brand-300"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold tabular-nums text-white">
+            {i + 1}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <a
+                href={nvdUrl(v.cveID)}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-mono text-xs font-semibold text-brand-700 hover:text-brand-500"
+              >
+                {v.cveID}
+              </a>
+              <span className="text-sm font-semibold text-slate-900">
+                {v.vendorProject}
+              </span>
+              <span className="text-xs text-slate-500">{v.product}</span>
+            </div>
+            <p className="mt-1 text-sm text-slate-600">{v.vulnerabilityName}</p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {v.knownRansomwareCampaignUse === "Known" ? (
+                <RansomwareTag value={v.knownRansomwareCampaignUse} />
+              ) : null}
+              {v.epss !== undefined ? (
+                <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                  EPSS <EpssBadge epss={v.epss} percentile={v.epssPercentile} />
+                </span>
+              ) : null}
+              <DueBadge dueDate={v.dueDate} />
+            </div>
+            {v.requiredAction ? (
+              <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500">
+                <Icon
+                  name="arrow-right"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500"
+                />
+                <span>
+                  <span className="font-semibold text-slate-600">Action:</span>{" "}
+                  {v.requiredAction}
+                </span>
+              </p>
+            ) : null}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Recently added exploited vulnerabilities — table
 // ---------------------------------------------------------------------------
 
