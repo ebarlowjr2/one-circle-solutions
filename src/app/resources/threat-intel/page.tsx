@@ -19,6 +19,15 @@ import {
   TopVendors,
 } from "@/components/sections/threat-dashboard";
 import { ThreatGlobe } from "@/components/sections/threat-globe";
+import { getArticle } from "@/content/articles";
+
+// Breach breakdowns to surface on the dashboard, in series order.
+const BREACH_SERIES_SLUGS = [
+  "canvas-breach-saas-vendor-risk",
+  "novo-nordisk-breach-dwell-time",
+  "dentaquest-breach-healthcare-data",
+  "european-commission-ivanti-patch-velocity",
+] as const;
 
 // Re-render at most once an hour; between rebuilds the page is served from
 // cache, so traffic never fans out to the upstream feeds.
@@ -46,16 +55,21 @@ function ModuleCard({
   title,
   description,
   source,
+  id,
   children,
 }: {
   eyebrow: string;
   title: string;
   description?: string;
   source?: string;
+  id?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+    <section
+      id={id}
+      className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+    >
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
         {eyebrow}
       </p>
@@ -137,6 +151,12 @@ export default async function ThreatIntelPage() {
     )
     .slice(0, 6)
     .map((x) => x.v);
+
+  // Our own breakdowns of recent landmark breaches — the "why it matters"
+  // companion to the live feeds above.
+  const breachPosts = BREACH_SERIES_SLUGS.map((s) => getArticle(s)).filter(
+    (a) => a !== undefined,
+  );
 
   return (
     <>
@@ -263,6 +283,7 @@ export default async function ThreatIntelPage() {
           <div className="grid gap-6">
             {priority.length > 0 ? (
               <ModuleCard
+                id="patch-priority"
                 eyebrow="Start here"
                 title="Patch priority — act on these first"
                 description="Our ranking of the latest actively-exploited vulnerabilities by real-world urgency: ransomware linkage, EPSS exploitation probability, and overdue federal remediation deadlines. If any of these run in your environment, move them to the front of the queue."
@@ -319,6 +340,39 @@ export default async function ThreatIntelPage() {
             >
               <AdvisoriesList advisories={data.advisories} />
             </ModuleCard>
+
+            {breachPosts.length > 0 ? (
+              <ModuleCard
+                eyebrow="Why it matters"
+                title="Recent breach breakdowns"
+                description="Our analysis of the major breaches behind the headlines — read through one question: what would have changed the outcome? The companion to the live feeds above."
+              >
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {breachPosts.map((post) => (
+                    <li key={post.slug}>
+                      <Link
+                        href={`/resources/${post.slug}`}
+                        className="group block h-full rounded-xl border border-slate-200 bg-slate-50/60 p-5 transition-colors hover:border-brand-300 hover:bg-brand-50/50"
+                      >
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">
+                          {post.readTime}
+                        </p>
+                        <h3 className="mt-2 font-semibold leading-snug tracking-tight text-slate-900 group-hover:text-brand-700">
+                          {post.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          {post.description}
+                        </p>
+                        <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700">
+                          Read the breakdown
+                          <Icon name="arrow-right" className="h-4 w-4" />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </ModuleCard>
+            ) : null}
 
             {/* Conversion band */}
             <section className="rounded-2xl bg-gradient-to-br from-brand-700 via-brand-blue to-brand-purple p-8 sm:p-10">

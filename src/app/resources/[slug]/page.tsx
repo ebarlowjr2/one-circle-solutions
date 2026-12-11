@@ -130,8 +130,25 @@ export default async function ArticlePage({
                 </section>
               ))}
 
+              {article.furtherReading ? (
+                <aside className="mt-12 overflow-hidden rounded-xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand-700">
+                    See it live
+                  </p>
+                  <Link
+                    href={article.furtherReading.href}
+                    className="mt-2 inline-block text-lg font-semibold tracking-tight text-slate-900 hover:text-brand-700"
+                  >
+                    {article.furtherReading.label} →
+                  </Link>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                    {article.furtherReading.description}
+                  </p>
+                </aside>
+              ) : null}
+
               {related.length > 0 ? (
-                <aside className="mt-14 rounded-xl border border-slate-200 bg-slate-50 p-7">
+                <aside className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-7">
                   <h2 className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">
                     Related services
                   </h2>

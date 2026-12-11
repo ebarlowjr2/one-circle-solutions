@@ -14,6 +14,9 @@ export type Article = {
   readTime: string;
   relatedServices: string[]; // service slugs
   sections: ArticleSection[];
+  // Optional pointer to another resource (e.g. the live threat dashboard),
+  // rendered as a callout at the end of the article.
+  furtherReading?: { href: string; label: string; description: string };
 };
 
 export const articles: Article[] = [
@@ -332,6 +335,12 @@ export const articles: Article[] = [
     datePublished: "2026-12-11",
     dateModified: "2026-12-11",
     readTime: "7 min read",
+    furtherReading: {
+      href: "/resources/threat-intel",
+      label: "Live Threat Intelligence Dashboard",
+      description:
+        "See the vulnerabilities and malware infrastructure attackers are exploiting right now — updated hourly from CISA and abuse.ch.",
+    },
     relatedServices: ["managed-detection-response", "incident-response", "vciso"],
     sections: [
       {
@@ -432,6 +441,12 @@ export const articles: Article[] = [
         ],
       },
     ],
+    furtherReading: {
+      href: "/resources/threat-intel",
+      label: "Live Threat Intelligence Dashboard",
+      description:
+        "See the vulnerabilities and malware infrastructure attackers are exploiting right now — updated hourly from CISA and abuse.ch.",
+    },
   },
   {
     slug: "dentaquest-breach-healthcare-data",
@@ -481,6 +496,12 @@ export const articles: Article[] = [
         ],
       },
     ],
+    furtherReading: {
+      href: "/resources/threat-intel",
+      label: "Live Threat Intelligence Dashboard",
+      description:
+        "See the vulnerabilities and malware infrastructure attackers are exploiting right now — updated hourly from CISA and abuse.ch.",
+    },
   },
   {
     slug: "european-commission-ivanti-patch-velocity",
@@ -523,6 +544,12 @@ export const articles: Article[] = [
         ],
       },
     ],
+    furtherReading: {
+      href: "/resources/threat-intel#patch-priority",
+      label: "Live Patch Priority queue",
+      description:
+        "Exactly the prioritization this post describes, running live: the actively-exploited vulnerabilities to act on first, ranked hourly.",
+    },
   },
 ];
 
