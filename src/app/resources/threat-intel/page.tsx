@@ -191,8 +191,8 @@ export default async function ThreatIntelPage() {
               <ModuleCard
                 eyebrow="Freshly weaponized"
                 title="Newly added exploited vulnerabilities"
-                description="The most recent additions to CISA's catalog. Each one has confirmed, in-the-wild exploitation — not a theoretical risk. Click a CVE for the full NVD record."
-                source="Source: CISA Known Exploited Vulnerabilities (KEV) Catalog — public domain. Informational only; verify against your own asset inventory."
+                description="The most recent additions to CISA's catalog. Each one has confirmed, in-the-wild exploitation — not a theoretical risk. The EPSS column is FIRST.org's modeled probability that a CVE will be exploited within 30 days. Click a CVE for the full NVD record."
+                source="Sources: CISA Known Exploited Vulnerabilities (KEV) Catalog (public domain) and FIRST.org EPSS. Informational only; verify against your own asset inventory."
               >
                 <RecentKevTable entries={data.recent} />
               </ModuleCard>

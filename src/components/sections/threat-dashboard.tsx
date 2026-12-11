@@ -51,6 +51,39 @@ export function KpiStrip({
 // Ransomware badge
 // ---------------------------------------------------------------------------
 
+// EPSS = probability of exploitation in the next 30 days (0–1).
+function EpssBadge({
+  epss,
+  percentile,
+}: {
+  epss?: number;
+  percentile?: number;
+}) {
+  if (epss === undefined) {
+    return <span className="text-xs text-slate-400">—</span>;
+  }
+  const pct = epss * 100;
+  const label = pct >= 1 ? `${Math.round(pct)}%` : "<1%";
+  const tone =
+    epss >= 0.5
+      ? "bg-rose-50 text-rose-700 ring-rose-200"
+      : epss >= 0.1
+        ? "bg-amber-50 text-amber-700 ring-amber-200"
+        : "bg-slate-50 text-slate-600 ring-slate-200";
+  const title =
+    percentile !== undefined
+      ? `EPSS ${label} — higher than ${Math.round(percentile * 100)}% of all scored CVEs`
+      : `EPSS ${label}`;
+  return (
+    <span
+      title={title}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ${tone}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 function RansomwareTag({ value }: { value: string }) {
   if (value === "Known") {
     return (
@@ -71,7 +104,7 @@ export function RecentKevTable({ entries }: { entries: KevEntry[] }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <th scope="col" className="px-4 py-3 font-semibold">
@@ -85,6 +118,11 @@ export function RecentKevTable({ entries }: { entries: KevEntry[] }) {
               </th>
               <th scope="col" className="px-4 py-3 font-semibold">
                 Added
+              </th>
+              <th scope="col" className="px-4 py-3 font-semibold">
+                <span title="Exploit Prediction Scoring System — probability of exploitation within 30 days">
+                  EPSS
+                </span>
               </th>
               <th scope="col" className="px-4 py-3 font-semibold">
                 Status
@@ -117,6 +155,9 @@ export function RecentKevTable({ entries }: { entries: KevEntry[] }) {
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-600">
                   {fmtDate(v.dateAdded)}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3">
+                  <EpssBadge epss={v.epss} percentile={v.epssPercentile} />
                 </td>
                 <td className="whitespace-nowrap px-4 py-3">
                   <RansomwareTag value={v.knownRansomwareCampaignUse} />
@@ -157,9 +198,16 @@ export function RansomwareCards({ entries }: { entries: KevEntry[] }) {
           <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
             {v.shortDescription}
           </p>
-          <span className="mt-3 text-xs text-slate-500">
-            Added {fmtDate(v.dateAdded)} · Fix due {fmtDate(v.dueDate)}
-          </span>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="text-xs text-slate-500">
+              Added {fmtDate(v.dateAdded)} · Due {fmtDate(v.dueDate)}
+            </span>
+            {v.epss !== undefined ? (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                EPSS <EpssBadge epss={v.epss} percentile={v.epssPercentile} />
+              </span>
+            ) : null}
+          </div>
         </a>
       ))}
     </div>

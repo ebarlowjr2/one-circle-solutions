@@ -15,6 +15,9 @@ export const THREAT_REVALIDATE_SECONDS = 3600; // 1 hour
 const KEV_FEED_URL =
   "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 const ADVISORIES_FEED_URL = "https://www.cisa.gov/cybersecurity-advisories/all.xml";
+// EPSS (Exploit Prediction Scoring System) by FIRST.org — free, no API key.
+// Returns, per CVE, the probability of exploitation in the next 30 days.
+const EPSS_API_URL = "https://api.first.org/data/v1/epss";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -32,6 +35,9 @@ export type KevEntry = {
   knownRansomwareCampaignUse: string; // "Known" | "Unknown"
   notes: string;
   cwes?: string[];
+  // Enriched from EPSS (FIRST.org) when available.
+  epss?: number; // probability of exploitation in next 30 days (0–1)
+  epssPercentile?: number; // 0–1, rank vs. all scored CVEs
 };
 
 export type Advisory = {
@@ -77,6 +83,39 @@ async function fetchKev(): Promise<RawKevFeed | null> {
   } catch {
     return null;
   }
+}
+
+type RawEpssRow = { cve?: string; epss?: string; percentile?: string };
+
+// Batch-fetch EPSS scores for a set of CVEs in a single request. Unscored
+// CVEs are simply absent from the response; we skip them.
+async function fetchEpss(
+  cveIds: string[],
+): Promise<Map<string, { epss: number; percentile: number }>> {
+  const scores = new Map<string, { epss: number; percentile: number }>();
+  if (cveIds.length === 0) return scores;
+  try {
+    const url = `${EPSS_API_URL}?cve=${cveIds.join(",")}`;
+    const res = await fetch(url, {
+      next: { revalidate: THREAT_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return scores;
+    const json = (await res.json()) as { data?: RawEpssRow[] };
+    for (const row of json.data ?? []) {
+      const epss = Number.parseFloat(row.epss ?? "");
+      const percentile = Number.parseFloat(row.percentile ?? "");
+      if (row.cve && Number.isFinite(epss)) {
+        scores.set(row.cve, {
+          epss,
+          percentile: Number.isFinite(percentile) ? percentile : 0,
+        });
+      }
+    }
+  } catch {
+    // EPSS is enrichment only — never fail the page over it.
+  }
+  return scores;
 }
 
 async function fetchAdvisories(): Promise<Advisory[]> {
@@ -188,6 +227,21 @@ export async function getThreatIntel(): Promise<ThreatIntel> {
       })()
     : null;
 
+  const recent = sorted.slice(0, 12);
+  const ransomwareRecent = sorted
+    .filter((v) => v.knownRansomwareCampaignUse === "Known")
+    .slice(0, 6);
+
+  // Enrich only the CVEs we actually render (one batched EPSS request).
+  const shownCves = [
+    ...new Set([...recent, ...ransomwareRecent].map((v) => v.cveID)),
+  ];
+  const epss = await fetchEpss(shownCves);
+  const attach = (v: KevEntry): KevEntry => {
+    const score = epss.get(v.cveID);
+    return score ? { ...v, epss: score.epss, epssPercentile: score.percentile } : v;
+  };
+
   return {
     ok: true,
     catalogVersion: kev.catalogVersion ?? null,
@@ -197,10 +251,8 @@ export async function getThreatIntel(): Promise<ThreatIntel> {
     addedLast30: vulns.filter((v) => v.dateAdded >= since30).length,
     ransomwareCount: vulns.filter((v) => v.knownRansomwareCampaignUse === "Known")
       .length,
-    recent: sorted.slice(0, 12),
-    ransomwareRecent: sorted
-      .filter((v) => v.knownRansomwareCampaignUse === "Known")
-      .slice(0, 6),
+    recent: recent.map(attach),
+    ransomwareRecent: ransomwareRecent.map(attach),
     topVendors,
     advisories: advisories.slice(0, 6),
   };
