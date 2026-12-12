@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getService, services } from "@/content/services";
-import { breadcrumbSchema, JsonLd, pageMetadata } from "@/lib/seo";
+import {
+  breadcrumbSchema,
+  JsonLd,
+  pageMetadata,
+  serviceSchema,
+} from "@/lib/seo";
 import { Icon } from "@/components/ui/icons";
 import {
   ButtonLink,
@@ -45,6 +50,13 @@ export default async function ServicePage({
 
   return (
     <>
+      <JsonLd
+        data={serviceSchema({
+          name: service.name,
+          description: service.seoDescription ?? service.summary,
+          path: `/services/${service.slug}`,
+        })}
+      />
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", path: "/" },

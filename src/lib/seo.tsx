@@ -28,6 +28,12 @@ export function pageMetadata({
       type: "website",
       images: [{ url: "/logo.png", width: 1665, height: 752 }],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: absoluteTitle ? title : `${title} | ${site.name}`,
+      description,
+      images: ["/logo.png"],
+    },
   };
 }
 
@@ -67,6 +73,34 @@ export const organizationSchema = {
   // profiles One Circle Solutions actually controls.
   sameAs: [] as string[],
 };
+
+export function serviceSchema({
+  name,
+  description,
+  path,
+}: {
+  name: string;
+  description: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    description,
+    serviceType: name,
+    url: `${site.url}${path}`,
+    // Tie the service to the Organization node declared on the homepage,
+    // so search engines resolve it to the same entity.
+    provider: {
+      "@type": "Organization",
+      "@id": `${site.url}/#organization`,
+      name: site.name,
+      url: site.url,
+    },
+    areaServed: { "@type": "Country", name: "United States" },
+  };
+}
 
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
   return {

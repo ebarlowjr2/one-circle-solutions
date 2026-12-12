@@ -38,8 +38,18 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/logo.png", width: 1665, height: 752 }],
   },
-  // TODO before launch, if desired:
-  // verification: { google: "<Search Console verification token>" },
+  twitter: {
+    card: "summary_large_image",
+    title: `Managed Security Services & MSSP | ${site.name}`,
+    description: site.description,
+    images: ["/logo.png"],
+  },
+  // Google Search Console domain verification. Set GOOGLE_SITE_VERIFICATION in
+  // Vercel to the token from Search Console (HTML-tag method) and it's emitted
+  // automatically; no code change needed to rotate it.
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({
