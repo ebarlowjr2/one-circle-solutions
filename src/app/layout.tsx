@@ -30,19 +30,18 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
+  // Images come from the site-wide opengraph-image.tsx / twitter-image.tsx.
   openGraph: {
     title: `Managed Security Services & MSSP | ${site.name}`,
     description: site.description,
     url: site.url,
     siteName: site.name,
     type: "website",
-    images: [{ url: "/logo.png", width: 1665, height: 752 }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Managed Security Services & MSSP | ${site.name}`,
     description: site.description,
-    images: ["/logo.png"],
   },
   // Google Search Console domain verification. Set GOOGLE_SITE_VERIFICATION in
   // Vercel to the token from Search Console (HTML-tag method) and it's emitted

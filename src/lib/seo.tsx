@@ -20,19 +20,20 @@ export function pageMetadata({
     title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
+    // Open Graph / Twitter images are supplied by the site-wide
+    // opengraph-image.tsx / twitter-image.tsx cards unless a route sets
+    // its own, so no images are listed here.
     openGraph: {
       title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
       url: path,
       siteName: site.name,
       type: "website",
-      images: [{ url: "/logo.png", width: 1665, height: 752 }],
     },
     twitter: {
       card: "summary_large_image",
       title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
-      images: ["/logo.png"],
     },
   };
 }
