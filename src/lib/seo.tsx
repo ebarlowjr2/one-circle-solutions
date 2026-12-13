@@ -78,10 +78,13 @@ export const organizationSchema = {
       availableLanguage: ["en"],
     },
   ],
-  // TODO: confirm the exact LinkedIn (and any other) profile URLs, then add
-  // them here so search engines can tie the entity together. Only add
-  // profiles One Circle Solutions actually controls.
-  sameAs: [] as string[],
+  // Official profiles One Circle Solutions controls — these tie the website
+  // and social presence to a single entity for search engines.
+  sameAs: [
+    "https://www.linkedin.com/company/one-circle-solutions",
+    "https://x.com/OneCircleSolut1",
+    "https://www.youtube.com/@eddiebarlow6214",
+  ],
 };
 
 export function serviceSchema({
