@@ -20,20 +20,29 @@ export function pageMetadata({
     title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
-    // Open Graph / Twitter images are supplied by the site-wide
-    // opengraph-image.tsx / twitter-image.tsx cards unless a route sets
-    // its own, so no images are listed here.
+    // A route that sets its own openGraph/twitter does NOT inherit the
+    // site-wide opengraph-image.tsx card, so point at the generated card
+    // routes explicitly (resolved absolute via metadataBase).
     openGraph: {
       title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
       url: path,
       siteName: site.name,
       type: "website",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: `${site.name} — Managed Security Services (MSSP)`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: absoluteTitle ? title : `${title} | ${site.name}`,
       description,
+      images: ["/twitter-image"],
     },
   };
 }
