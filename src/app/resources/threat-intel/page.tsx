@@ -16,6 +16,7 @@ import {
   PatchPriority,
   RansomwareCards,
   RecentKevTable,
+  ThreatBanner,
   TopVendors,
 } from "@/components/sections/threat-dashboard";
 import { ThreatGlobe } from "@/components/sections/threat-globe";
@@ -167,6 +168,8 @@ export default async function ThreatIntelPage() {
           { name: "Threat Intelligence", path: "/resources/threat-intel" },
         ])}
       />
+
+      {data.featured ? <ThreatBanner threat={data.featured} /> : null}
 
       {/* Ops-console hero */}
       <section className="relative overflow-hidden bg-slate-950 py-16 sm:py-20">

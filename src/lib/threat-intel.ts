@@ -22,6 +22,28 @@ const ADVISORIES_FEED_URL = "https://www.cisa.gov/cybersecurity-advisories/all.x
 const EPSS_API_URL = "https://api.first.org/data/v1/epss";
 
 // ---------------------------------------------------------------------------
+// Featured "Active Threat" banner
+// ---------------------------------------------------------------------------
+// Pin ONE CVE to headline in a red alert banner at the top of the page. Every
+// fact shown (name, description, due date, EPSS) is pulled LIVE from the CISA
+// KEV feed below — this only chooses WHICH CVE to feature, never its details,
+// so the banner can't drift out of sync with the catalog.
+//
+// To change the headline threat: set this to another CVE ID. To hide the
+// banner entirely: set it to null. The CVE must be present in CISA KEV to
+// show (if CISA hasn't catalogued it yet, the banner stays hidden).
+const FEATURED_THREAT_CVE: string | null = "CVE-2026-105519";
+
+// Optional one-line editorial context under the headline — plain fact, no
+// hype. Set to null to just show CISA's own short description instead.
+const FEATURED_THREAT_NOTE: string | null =
+  "Emergency out-of-band Microsoft patch for an unauthenticated IIS flaw — part of the actively-exploited “NemesIIS” IIS/ASP.NET attack wave.";
+
+// Safety net: auto-hide a pin that was left in place too long, so a forgotten
+// banner never keeps claiming "Active Threat" months later.
+const FEATURED_THREAT_MAX_AGE_DAYS = 45;
+
+// ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
@@ -50,6 +72,13 @@ export type Advisory = {
 
 export type VendorCount = { vendor: string; count: number };
 
+// A KEV entry chosen to headline the "Active Threat" banner, with a couple of
+// derived display fields.
+export type FeaturedThreat = KevEntry & {
+  overdue: boolean; // remediation due date has passed
+  note: string | null; // optional editorial context line
+};
+
 export type ThreatIntel = {
   ok: boolean; // false when the KEV feed could not be loaded
   catalogVersion: string | null;
@@ -62,6 +91,7 @@ export type ThreatIntel = {
   ransomwareRecent: KevEntry[]; // ransomware-linked, newest first
   topVendors: VendorCount[]; // most-targeted vendors among recent additions
   advisories: Advisory[]; // latest CISA advisories, newest first
+  featured: FeaturedThreat | null; // pinned headline threat, if any
 };
 
 // ---------------------------------------------------------------------------
@@ -201,6 +231,7 @@ export async function getThreatIntel(): Promise<ThreatIntel> {
     ransomwareRecent: [],
     topVendors: [],
     advisories,
+    featured: null,
   };
 
   if (!kev?.vulnerabilities?.length) return empty;
@@ -234,15 +265,34 @@ export async function getThreatIntel(): Promise<ThreatIntel> {
     .filter((v) => v.knownRansomwareCampaignUse === "Known")
     .slice(0, 6);
 
-  // Enrich only the CVEs we actually render (one batched EPSS request).
+  // Enrich only the CVEs we actually render (one batched EPSS request) — plus
+  // the featured CVE, so the banner always carries its EPSS score.
   const shownCves = [
-    ...new Set([...recent, ...ransomwareRecent].map((v) => v.cveID)),
+    ...new Set([
+      ...[...recent, ...ransomwareRecent].map((v) => v.cveID),
+      ...(FEATURED_THREAT_CVE ? [FEATURED_THREAT_CVE] : []),
+    ]),
   ];
   const epss = await fetchEpss(shownCves);
   const attach = (v: KevEntry): KevEntry => {
     const score = epss.get(v.cveID);
     return score ? { ...v, epss: score.epss, epssPercentile: score.percentile } : v;
   };
+
+  // Resolve the pinned "Active Threat" from live KEV data (never fabricated).
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const minFeaturedDate = daysAgoISO(FEATURED_THREAT_MAX_AGE_DAYS);
+  const featured: FeaturedThreat | null = (() => {
+    if (!FEATURED_THREAT_CVE) return null;
+    const match = vulns.find((v) => v.cveID === FEATURED_THREAT_CVE);
+    // Show only if CISA has catalogued it and the pin isn't stale.
+    if (!match || match.dateAdded < minFeaturedDate) return null;
+    return {
+      ...attach(match),
+      overdue: Boolean(match.dueDate) && match.dueDate < todayISO,
+      note: FEATURED_THREAT_NOTE,
+    };
+  })();
 
   return {
     ok: true,
@@ -257,6 +307,7 @@ export async function getThreatIntel(): Promise<ThreatIntel> {
     ransomwareRecent: ransomwareRecent.map(attach),
     topVendors,
     advisories: advisories.slice(0, 6),
+    featured,
   };
 }
 

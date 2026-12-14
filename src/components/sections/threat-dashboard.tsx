@@ -1,4 +1,9 @@
-import type { Advisory, KevEntry, VendorCount } from "@/lib/threat-intel";
+import type {
+  Advisory,
+  FeaturedThreat,
+  KevEntry,
+  VendorCount,
+} from "@/lib/threat-intel";
 import { nvdUrl } from "@/lib/threat-intel";
 import { Icon, type IconName } from "@/components/ui/icons";
 
@@ -13,6 +18,97 @@ function fmtDate(value: string | null): string {
   if (!value) return "—";
   const d = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
   return Number.isNaN(d.getTime()) ? "—" : dateFmt.format(d);
+}
+
+// ---------------------------------------------------------------------------
+// Active Threat banner — bright red alert ribbon at the very top of the page
+// ---------------------------------------------------------------------------
+
+export function ThreatBanner({ threat }: { threat: FeaturedThreat }) {
+  const epssLabel =
+    threat.epss !== undefined
+      ? threat.epss * 100 >= 1
+        ? `${Math.round(threat.epss * 100)}%`
+        : "<1%"
+      : null;
+
+  return (
+    <section
+      aria-label="Active threat alert"
+      className="relative overflow-hidden bg-gradient-to-r from-red-700 via-rose-600 to-red-700"
+    >
+      {/* Hazard-tape accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(135deg, rgba(255,255,255,0.6) 0, rgba(255,255,255,0.6) 10px, transparent 10px, transparent 26px)",
+        }}
+      />
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5 sm:px-6 lg:px-8">
+        {/* Pulsing label */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-white">
+            <Icon name="siren" className="h-4 w-4" />
+            Active Threat
+          </span>
+        </div>
+
+        {/* Body */}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-white sm:text-[0.95rem]">
+            <a
+              href={nvdUrl(threat.cveID)}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="font-mono underline decoration-white/40 underline-offset-2 hover:decoration-white"
+            >
+              {threat.cveID}
+            </a>{" "}
+            · {threat.vulnerabilityName}
+          </p>
+          <p className="mt-0.5 line-clamp-2 text-sm text-white/85">
+            {threat.note ?? threat.shortDescription}
+          </p>
+        </div>
+
+        {/* Chips + CTA */}
+        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+          {threat.overdue ? (
+            <span className="rounded-full bg-red-950/40 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/40">
+              Patch overdue · was due {fmtDate(threat.dueDate)}
+            </span>
+          ) : threat.dueDate ? (
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
+              Patch by {fmtDate(threat.dueDate)}
+            </span>
+          ) : null}
+          {epssLabel ? (
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
+              EPSS {epssLabel}
+            </span>
+          ) : null}
+          {threat.knownRansomwareCampaignUse === "Known" ? (
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
+              Ransomware
+            </span>
+          ) : null}
+          <a
+            href="#patch-priority"
+            className="inline-flex items-center gap-1 rounded-md bg-white px-3 py-1.5 text-xs font-bold text-red-700 shadow-sm transition-colors hover:bg-red-50"
+          >
+            What to patch
+            <Icon name="arrow-right" className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 // ---------------------------------------------------------------------------
