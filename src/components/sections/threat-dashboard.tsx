@@ -278,31 +278,39 @@ export function PatchPriority({ entries }: { entries: KevEntry[] }) {
 // Recently added exploited vulnerabilities — table
 // ---------------------------------------------------------------------------
 
-export function RecentKevTable({ entries }: { entries: KevEntry[] }) {
+export function RecentKevTable({
+  entries,
+  maxHeightClass,
+}: {
+  entries: KevEntry[];
+  maxHeightClass?: string;
+}) {
+  const headCell =
+    "sticky top-0 z-10 bg-slate-50 px-4 py-3 font-semibold shadow-[inset_0_-1px_0_#e2e8f0]";
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+      <div className={`overflow-auto ${maxHeightClass ?? ""}`}>
+        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <th scope="col" className="px-4 py-3 font-semibold">
+            <tr className="text-xs uppercase tracking-wide text-slate-500">
+              <th scope="col" className={headCell}>
                 CVE
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className={headCell}>
                 Vendor / Product
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className={headCell}>
                 Vulnerability
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className={headCell}>
                 Added
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className={headCell}>
                 <span title="Exploit Prediction Scoring System — probability of exploitation within 30 days">
                   EPSS
                 </span>
               </th>
-              <th scope="col" className="px-4 py-3 font-semibold">
+              <th scope="col" className={headCell}>
                 Status
               </th>
             </tr>

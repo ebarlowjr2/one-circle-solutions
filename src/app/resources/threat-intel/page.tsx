@@ -57,6 +57,8 @@ function ModuleCard({
   description,
   source,
   id,
+  className,
+  bodyClassName,
   children,
 }: {
   eyebrow: string;
@@ -64,12 +66,14 @@ function ModuleCard({
   description?: string;
   source?: string;
   id?: string;
+  className?: string;
+  bodyClassName?: string;
   children: React.ReactNode;
 }) {
   return (
     <section
       id={id}
-      className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+      className={`flex scroll-mt-24 flex-col rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 ${className ?? ""}`}
     >
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
         {eyebrow}
@@ -82,7 +86,7 @@ function ModuleCard({
           {description}
         </p>
       ) : null}
-      <div className="mt-6">{children}</div>
+      <div className={`mt-6 ${bodyClassName ?? ""}`}>{children}</div>
       {source ? (
         <p className="mt-5 text-xs text-slate-400">{source}</p>
       ) : null}
@@ -284,27 +288,38 @@ export default async function ThreatIntelPage() {
       <div className="bg-slate-50 py-16 sm:py-20">
         <Container>
           <div className="grid gap-6">
-            {priority.length > 0 ? (
-              <ModuleCard
-                id="patch-priority"
-                eyebrow="Start here"
-                title="Patch priority — act on these first"
-                description="Our ranking of the latest actively-exploited vulnerabilities by real-world urgency: ransomware linkage, EPSS exploitation probability, and overdue federal remediation deadlines. If any of these run in your environment, move them to the front of the queue."
-                source="Ranking is One Circle Solutions' own, derived from CISA KEV + FIRST.org EPSS. Not a substitute for asset-specific analysis."
-              >
-                <PatchPriority entries={priority} />
-              </ModuleCard>
-            ) : null}
+            {priority.length > 0 || data.recent.length > 0 ? (
+              <div className="grid gap-6 lg:grid-cols-5 lg:items-stretch">
+                {priority.length > 0 ? (
+                  <div className="lg:col-span-2">
+                    <ModuleCard
+                      id="patch-priority"
+                      eyebrow="Start here"
+                      title="Patch priority — act on these first"
+                      description="Our ranking of the latest actively-exploited vulnerabilities by real-world urgency: ransomware linkage, EPSS exploitation probability, and overdue federal remediation deadlines. If any run in your environment, move them to the front of the queue."
+                      source="Ranking is One Circle Solutions' own, derived from CISA KEV + FIRST.org EPSS. Not a substitute for asset-specific analysis."
+                      className="h-full"
+                      bodyClassName="max-h-[30rem] overflow-y-auto pr-1 [scrollbar-width:thin]"
+                    >
+                      <PatchPriority entries={priority} />
+                    </ModuleCard>
+                  </div>
+                ) : null}
 
-            {data.recent.length > 0 ? (
-              <ModuleCard
-                eyebrow="Freshly weaponized"
-                title="Newly added exploited vulnerabilities"
-                description="The most recent additions to CISA's catalog. Each one has confirmed, in-the-wild exploitation — not a theoretical risk. The EPSS column is FIRST.org's modeled probability that a CVE will be exploited within 30 days. Click a CVE for the full NVD record."
-                source="Sources: CISA Known Exploited Vulnerabilities (KEV) Catalog (public domain) and FIRST.org EPSS. Informational only; verify against your own asset inventory."
-              >
-                <RecentKevTable entries={data.recent} />
-              </ModuleCard>
+                {data.recent.length > 0 ? (
+                  <div className="lg:col-span-3">
+                    <ModuleCard
+                      eyebrow="Freshly weaponized"
+                      title="Newly added exploited vulnerabilities"
+                      description="The most recent additions to CISA's catalog — each with confirmed, in-the-wild exploitation, not a theoretical risk. EPSS is FIRST.org's modeled probability of exploitation within 30 days. Click a CVE for the full NVD record."
+                      source="Sources: CISA Known Exploited Vulnerabilities (KEV) Catalog (public domain) and FIRST.org EPSS. Informational only; verify against your own asset inventory."
+                      className="h-full"
+                    >
+                      <RecentKevTable entries={data.recent} maxHeightClass="max-h-[30rem]" />
+                    </ModuleCard>
+                  </div>
+                ) : null}
+              </div>
             ) : null}
 
             <div className="grid gap-6 lg:grid-cols-5">
